@@ -34,15 +34,19 @@ _Under construction. In the meantime, please refer to your cluster administrator
     echo "set yukawa 6 400" >> tttt_process_yt_launch.dat # adjust the y_t value here
     ```
 
+    **IMPORTANT: You must keep track of the number of raw events generated for each sample in this step for normalisation purposes during the inference steps.**
+
 3. Run `generator/generate_mc_bg.sh` to generate background MC samples in LHE file format. The background samples generated with this script are one ttbar sample and two ttH samples, all located in the directory `bg_lhe`. One ttH sample is for inference, named `bg_lhe/ttH_yt_inference.lhe`, while the other ttH sample is for training purposes only, named `bg_lhe/ttH_yt_training.lhe`.
 4. Since LHC is (mainly) a proton-proton collider, there is a chance that more than one pair of protons will collide. This phenomenon is called _pileup_ and requires a separate simulation to add realistic noises to the main simulation. Run the script `generator/cmssw_pipeline_pileuppremix.sh` to generate pileup simulations. By default, the script should give 8 output files to the directory `pileup`, but you can modify the script to run multiple times and produce more pileup simulations.
 5. For each LHE file generated, use `generator/cmssw_pipeline.sh` or `generator/cmssw_pipeline_genfilter.sh` to run the remaining steps in the simulation chain. 
 
-    The script `generator/cmssw_pipeline_genfilter.sh` contains the generator-level filters that will filter only events with HT > 500 and 7+ generator-level particle jets. This script should be run with the LHE event file geerated from ttbar background.
+    The script `generator/cmssw_pipeline_genfilter.sh` contains the generator-level filters that will filter only events with HT > 500 and 7+ generator-level particle jets. This script should be run with the LHE event file geerated from ttbar background to apply these generator-level filters for statistics purposes. _The other samples, which are ttH and four top quark production, should be processed using `generator/cmssw_pipeline.sh` which does not contain the genereator-level filters._
 
     You will also require to manually specify the paths to pileup simulation files made in step 4. See both scripts for more information.
 
     The output from this script will be in ROOT file format, located inside the newly-created directory `nanoaod_output`.
+
+    **IMPORTANT: As with four top quark samples, you must also keep track of the number of raw events generated for each sample in this step.**
 
 ## Calculate ttbar electroweak correction weights
 In this work, ttbar electroweak correction weights with respect to $y_t$ are also required, which can be calculated with HATHOR. The setup for HATHOR and a C++ program calculating such weights using the library provided by HATHOR is already set up.
@@ -144,7 +148,7 @@ Two scripts for model training are provided:
     ttttrate_CP rateParam * tttt (7.724-1.164*@0^2+2.434*@1^2+0.910*@0^4+2.183*@0^2*@1^2+1.424*@1^4)/(7.724-1.164*@0^2+0.910*@0^4) yt,bt
     ```
 
-    The lines above introduce a new parameter, `bt`, in addition to `yt`, with the possible range of $[0, 3.5]$, as well as the four top quark production scaling factor with CP-violation case. If `bt` becomes zero, the scaling factor above should reduce to 1. We will refer to the modified datacard this way as `datacard_49.81_inclusive_CP.txt`
+    The lines above introduce a new parameter, `bt`, in addition to `yt`, with the possible range of $[0, 3.5]$, as well as the four top quark production scaling factor with CP-violation case (Q. H. Cao et al., Phys. Rev. D 99 (11) 2019). If `bt` becomes zero, the scaling factor above should reduce to 1. We will refer to the modified datacard this way as `datacard_49.81_inclusive_CP.txt`
 
     Once the datacard is modified, generate the workspace file using the command
     ```bash
